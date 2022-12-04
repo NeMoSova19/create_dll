@@ -1,12 +1,20 @@
 #pragma once
-#include <iostream>
-#include "../API/API/Classes.hpp"
+#include <Classes.hpp>
 
-class Mod1 : public ModMain {
+
+class Person : public Collider {
 public:
-	MyError	Init();
+	Person();
+	void Click(EClick num_click);
+};
+
+
+class Mod1 : public ModMain 
+{
+public:
+	MyError	Init(Container* c);
 	void Clear();
-	void Tick();
+	void Tick(KeyMouseStat* stat);
 	ModInfo* Info();
 
 	ModInfo info{
@@ -15,5 +23,8 @@ public:
 		"Sova2019",
 		"title title"
 	};
+	int count = 0;
+	Container* c;
+	Person* p;
 };
 
