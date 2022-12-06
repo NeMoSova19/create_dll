@@ -4,7 +4,9 @@
 
 
 void Person::Click(EClick num_click) {
-	cout << "I'm class Person and your number of click is " << num_click << '\n';
+	if (num_click != EClick::NoneClick) {
+		cout << "I'm class Person and your number of click is " << num_click << '\n';
+	}
 }
 
 Person::Person() {
@@ -26,8 +28,9 @@ MyError Mod1::Init(Container* c) {
 
 void Mod1::Tick(KeyMouseStat* stat)
 {
-	cout << stat->getMpos().str() << endl;
-	cout << p.str() << endl;
+	if (p->point_in_collider(stat->getMpos())) {
+		p->Click(stat->getEclick());
+	}
 	//draw_rect({ 100,100 }, { 10,50 }, { 255,0,255 });
 	//draw_rect({ 100,100 }, { 100,100 }, { 100,100,100 });
 }
