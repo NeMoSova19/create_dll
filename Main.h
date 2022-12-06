@@ -1,4 +1,5 @@
 #pragma once
+#define ITISDLL
 #include <Classes.hpp>
 
 

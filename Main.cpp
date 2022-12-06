@@ -28,11 +28,10 @@ MyError Mod1::Init(Container* c) {
 
 void Mod1::Tick(KeyMouseStat* stat)
 {
+	c->conv.add({ p->pos, p->r, {255,25,199} });
 	if (p->point_in_collider(stat->getMpos())) {
 		p->Click(stat->getEclick());
 	}
-	//draw_rect({ 100,100 }, { 10,50 }, { 255,0,255 });
-	//draw_rect({ 100,100 }, { 100,100 }, { 100,100,100 });
 }
 
 void Mod1::Clear()
