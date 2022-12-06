@@ -18,21 +18,22 @@ Person::Person() {
 
 MyError Mod1::Init(Container* c) {
 	this->c = c;
-	c->create_block({ 100,100 }, "lol1", Physics::Static);
-	c->create_block({ 100,100 }, "lol2", Physics::Falling);
-	c->create_block({ 100,100 }, "lol3", Physics::Fluid);
-	p = new Person();
-	c->add_clickable(p);
+	//p = new Person();
+	//c->add_clickable(p);
 	return MyError::NoneError;
 }
 
 void Mod1::Tick(KeyMouseStat* stat)
 {
+	if (count < 920) {
+		count++;
+		c->conv.add({ {0,0},{920,480},{255,255,255} });
+		c->conv.add({ {0,240},{count,50},{255,0,0} });
+	}
+	/*c->conv.add({ p->pos, p->r, {255,25,199} });
 	if (p->point_in_collider(stat->getMpos())) {
 		p->Click(stat->getEclick());
-	}
-	//draw_rect({ 100,100 }, { 10,50 }, { 255,0,255 });
-	//draw_rect({ 100,100 }, { 100,100 }, { 100,100,100 });
+	}*/
 }
 
 void Mod1::Clear()

@@ -1,4 +1,5 @@
 #pragma once
+#define ITISDLL
 #include <Classes.hpp>
 
 
@@ -9,7 +10,7 @@ public:
 };
 
 
-class Mod1 : public ModMain 
+class Mod1 : public ModInterface
 {
 public:
 	MyError	Init(Container* c);
@@ -18,13 +19,14 @@ public:
 	ModInfo* Info();
 
 	ModInfo info{
-		"0.0.1",
-		"Mod1",
+		"0.0.2",
+		"Mod2",
 		"Sova2019",
 		"title title"
 	};
 	int count = 0;
 	Container* c;
 	Person* p;
+
 };
 
