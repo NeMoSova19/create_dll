@@ -70,16 +70,23 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <OutDir>$(MSBuildProjectDirectory)\$(Platform)\$(Configuration)\</OutDir>
-    <LibraryPath>$(CreateDllEngineIncludeDir);$(LibraryPath)</LibraryPath>
-    <IncludePath>$(CreateDllEngineIncludeDir);$(IncludePath)</IncludePath>
+  <PropertyGroup>
+    <CreateDllSfmlSuffix Condition="'$(Configuration)'=='Debug'">-d</CreateDllSfmlSuffix>
+    <_CreateDllSfmlLibraries>sfml-system$(CreateDllSfmlSuffix).lib;sfml-window$(CreateDllSfmlSuffix).lib;sfml-graphics$(CreateDllSfmlSuffix).lib;sfml-audio$(CreateDllSfmlSuffix).lib</_CreateDllSfmlLibraries>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <OutDir>$(MSBuildProjectDirectory)\$(Platform)\$(Configuration)\</OutDir>
-    <LibraryPath>$(CreateDllEngineIncludeDir);$(LibraryPath)</LibraryPath>
-    <IncludePath>$(CreateDllEngineIncludeDir);$(IncludePath)</IncludePath>
-  </PropertyGroup>
+  <ItemGroup>
+    <_CreateDllSfmlLibrary Include="$(_CreateDllSfmlLibraries)" />
+  </ItemGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <AdditionalIncludeDirectories>$(CreateDllEngineIncludeDir);$(CreateDllSfmlRoot)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(CreateDllSfmlRoot)\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>$(_CreateDllSfmlLibraries);%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -122,16 +129,12 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <LanguageStandard>stdcpplatest</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
-      <AdditionalIncludeDirectories>$(CreateDllSfmlRoot)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-      <AdditionalLibraryDirectories>$(CreateDllSfmlRoot)\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>sfml-system-d.lib;sfml-window-d.lib;sfml-graphics-d.lib;sfml-audio-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -144,9 +147,7 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <LanguageStandard>stdcpplatest</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
-      <AdditionalIncludeDirectories>$(CreateDllSfmlRoot)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -154,7 +155,6 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-      <AdditionalLibraryDirectories>$(CreateDllSfmlRoot)\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -173,6 +173,18 @@
     </ClCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="CheckCreateDllDependencies" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)'!='true'">
+    <Error Condition="'$(CreateDllEngineIncludeDir)'==''"
+           Text="Set CreateDllEngineIncludeDir to the legacy Game headers directory containing Classes.hpp. See README.md." />
+    <Error Condition="!Exists('$(CreateDllEngineIncludeDir)\Classes.hpp')"
+           Text="Classes.hpp was not found in CreateDllEngineIncludeDir. Use the legacy Game plugin headers. See README.md." />
+    <Error Condition="'$(CreateDllSfmlRoot)'==''"
+           Text="Set CreateDllSfmlRoot to the SFML 2.5.1 package root for the selected platform. See README.md." />
+    <Error Condition="!Exists('$(CreateDllSfmlRoot)\include\SFML\Graphics.hpp')"
+           Text="SFML headers were not found in CreateDllSfmlRoot. Use the package root containing the include and lib directories. See README.md." />
+    <Error Condition="!Exists('$(CreateDllSfmlRoot)\lib\%(_CreateDllSfmlLibrary.Identity)')"
+           Text="SFML import library %(_CreateDllSfmlLibrary.Identity) was not found under CreateDllSfmlRoot\lib. Check the package and configuration. See README.md." />
+  </Target>
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
 </Project>
